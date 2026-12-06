@@ -1,9 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+var VisibleKeycaps_1 = require("../services/VisibleKeycaps");
 /**
  * Layout: Telugu
  */
-exports.default = {
+exports.default = (0, VisibleKeycaps_1.withVisibleKeycaps)({
     layout: {
         default: [
             "\u0C4A 1 2 3 4 5 6 7 8 9 0 - \u0C43 {bksp}",
@@ -20,4 +21,4 @@ exports.default = {
             ".com @ {space}"
         ]
     }
-};
+});

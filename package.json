@@ -110,5 +110,8 @@
       "jsx",
       "node"
     ]
+  },
+  "dependencies": {
+    "wanakana": "^5.3.1"
   }
 }

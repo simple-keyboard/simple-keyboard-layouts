@@ -1,8 +1,9 @@
+import { withVisibleKeycaps } from "../services/VisibleKeycaps";
 /**
  * Layout: N'ko
  * Source: kjitteh (https://github.com/kjitteh)
  */
-export default {
+export default withVisibleKeycaps({
     layout: {
         default: [
             "\u07F7 \u07C1 \u07C2 \u07C3 \u07C4 \u07C5 \u07C6 \u07C7 \u07C8 \u07C9 \u07C0 \u07FA = {bksp}",
@@ -13,10 +14,10 @@ export default {
         ],
         shift: [
             "~ ! @ # $ % ^ & * ( ) _ + {bksp}",
-            "{tab} \u07D1 \u07E0  \u07DA  \u07E7     { } |",
+            "{tab} \u07D1 \u07E0 {unassigned-nko-E} \u07DA {unassigned-nko-T} \u07E7 {unassigned-nko-U} {unassigned-nko-I} {unassigned-nko-O} {unassigned-nko-P} { } |",
             "{lock} \u07FD \u07F2 \u07F3 \u07F8 \u07F9 \u07FA \u07FE \u07FF \u07F6 \u07F9 \u07F5 {enter}",
             "{shift} \u07EB \u07EC \u07ED \u07EE \u07EF \u07F0 \u07F1 < > \u07FD {shift}",
             ".com @ {space}",
         ],
     },
-};
+});
