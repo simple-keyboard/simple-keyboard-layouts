@@ -10,7 +10,8 @@
       "emitDeclarationOnly": true,
       "lib": ["es2019", "dom"],
       "moduleResolution": "node",
-      "strict": true
+      "strict": true,
+      "resolveJsonModule": true
     },
     "include": ["src/lib"],
     "exclude": ["src/lib/**/tests"]

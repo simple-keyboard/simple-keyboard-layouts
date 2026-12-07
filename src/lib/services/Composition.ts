@@ -10,12 +10,12 @@ const loadKanjiDict = (): Promise<{ [reading: string]: string[] }> => {
   if (!kanjiDictPromise) {
     console.log("Loading kanji dictionary...");
     // Load the dictionary from a separate file to reduce initial bundle size
-    const dictUrl = new URL("../data/kanji-dictionary-hiragana.json", import.meta.url).href;
-    kanjiDictPromise = fetch(dictUrl)
-      .then(response => response.json())
-      .then(dict => {
-        kanjiDictCache = dict as { [reading: string]: string[] };
-        console.log("Kanji dictionary loaded");
+    kanjiDictPromise = import("../data/kanji-dictionary-hiragana.json")
+      .then(module => {
+        console.log("Dictionary module:", Object.keys(module));
+        const dictModule = module as unknown as { default?: { [reading: string]: string[] } } & { [reading: string]: string[] };
+        kanjiDictCache = (dictModule.default || dictModule) as { [reading: string]: string[] };
+        console.log("Kanji dictionary loaded, first key:", Object.keys(kanjiDictCache)[0]);
         return kanjiDictCache;
       });
   }
