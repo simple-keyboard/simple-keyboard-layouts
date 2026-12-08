@@ -1,7 +1,8 @@
+import { withVisibleKeycaps } from "../services/VisibleKeycaps";
 /**
  * Layout: Arabic
  */
-export default {
+export default withVisibleKeycaps({
     layout: {
         default: [
             "\u0630 1 2 3 4 5 6 7 8 9 0 - = {bksp}",
@@ -18,4 +19,4 @@ export default {
             ".com @ {space}",
         ],
     },
-};
+});
