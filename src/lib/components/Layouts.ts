@@ -1,4 +1,5 @@
 import { LayoutItem, LayoutItemObj } from "./../interfaces";
+import {withVisibleKeycaps} from "../services/VisibleKeycaps";
 
 import arabic from "../layouts/arabic";
 import armenianEastern from "../layouts/armenianEastern";
@@ -23,6 +24,8 @@ import hindi from "../layouts/hindi";
 import hungarian from "../layouts/hungarian";
 import italian from "../layouts/italian";
 import japanese from "../layouts/japanese";
+import japaneseFlick from "../layouts/japaneseFlick";
+import japaneseJis from "../layouts/japaneseJis";
 import kannada from "../layouts/kannada";
 import korean from "../layouts/korean";
 import kurdish from "../layouts/kurdish";
@@ -72,6 +75,8 @@ class SimpleKeyboardLayouts {
     hungarian,
     italian,
     japanese,
+    japaneseFlick,
+    japaneseJis,
     kannada,
     korean,
     kurdish,
@@ -97,8 +102,16 @@ class SimpleKeyboardLayouts {
     uyghur,
   };
 
-  public get = (layout?: string): LayoutItem | LayoutItemObj =>
-    layout ? this.layouts[layout] : this.layouts;
+  public get = (layout?: string): LayoutItem | LayoutItemObj => {
+    if (layout) {
+      return this.layouts[layout];
+    }
+    return this.layouts;
+  };
+
+  constructor(){
+    Object.keys(this.layouts).forEach(name=>{this.layouts[name]=withVisibleKeycaps(this.layouts[name]);});
+  }
 }
 
 export default SimpleKeyboardLayouts;
