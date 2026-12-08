@@ -1,9 +1,10 @@
 import { LayoutItem } from "../interfaces";
+import {withVisibleKeycaps} from "../services/VisibleKeycaps";
 
 /**
  * Layout: Telugu
  */
-export default <LayoutItem>{
+export default withVisibleKeycaps(<LayoutItem>{
     layout: {
         default: [
           "\u0C4A 1 2 3 4 5 6 7 8 9 0 - \u0C43 {bksp}",
@@ -20,4 +21,4 @@ export default <LayoutItem>{
           ".com @ {space}"
         ]
   }
-};
+});
