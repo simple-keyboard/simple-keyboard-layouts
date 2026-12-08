@@ -26,15 +26,14 @@ const banner = `
 module.exports = {
   mode: "production",
   entry: './src/lib/index.ts',
-  target: 'es5',
+  target: 'web',
   output: {
     filename: 'index.js',
+    chunkFilename: '[name].[contenthash:8].js',
     path: path.resolve(__dirname, 'build'),
-    library: "SimpleKeyboardLayouts",
-    libraryTarget: 'umd',
+    library: { type: "module" },
     clean: true,
     hashFunction: 'xxhash64',
-    chunkFormat: 'module',
   },
   optimization: {
     minimize: true,

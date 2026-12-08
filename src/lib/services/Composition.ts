@@ -370,6 +370,9 @@ export class Composition implements CompositionEngine {
     private onCommit?: (text: string, choice: ConversionChoice) => void;
     private onCancel?: () => void;
     private onChange?: (state: CompositionState) => void;
+    private choicesCache: ConversionChoice[] | null = null;
+    private choicesCacheKey = "";
+    private debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(options: CompositionOptions = {}) {
         this.mode = options.inputMode || "hiragana";
@@ -467,8 +470,16 @@ export class Composition implements CompositionEngine {
         this.raw = value;
         this.active = 0;
         this.readingOnly = false;
-        this.autoSelectKanji();
-        this.emit();
+        this.choicesCache = null;
+        // Show preedit immediately (lightweight — no dictionary lookup)
+        this.emitPreedit();
+        // Defer expensive candidate computation (dictionary DP search)
+        if (this.debounceTimer) clearTimeout(this.debounceTimer);
+        this.debounceTimer = setTimeout(() => {
+            this.debounceTimer = null;
+            this.autoSelectKanji();
+            this.emit();
+        }, 50);
     }
 
     /** Reconcile a native-field edit with the romaji source. */
@@ -507,6 +518,8 @@ export class Composition implements CompositionEngine {
         this.raw = "";
         this.active = 0;
         this.readingOnly = false;
+        this.choicesCache = null;
+        if (this.debounceTimer) { clearTimeout(this.debounceTimer); this.debounceTimer = null; }
         this.emit();
         if (this.onCancel) this.onCancel();
     }
@@ -604,6 +617,8 @@ export class Composition implements CompositionEngine {
     // --- Internals ---
 
     private choices(): ConversionChoice[] {
+        const cacheKey = `${this.mode}|${this.raw}|${this.readingOnly}`;
+        if (this.choicesCache && this.choicesCacheKey === cacheKey) return this.choicesCache;
         const reading = getJapaneseReading(this.raw);
         const finalizedReading = getJapaneseReading(this.raw, true);
         if (this.mode === "romaji") {
@@ -617,9 +632,16 @@ export class Composition implements CompositionEngine {
             const merged = [...lexical, ...fallback, romajiChoice]
                 .filter((choice, index, array) => array.findIndex(other => other.text === choice.text) === index)
                 .slice(0, this.maxChoices);
+            this.choicesCache = merged;
+            this.choicesCacheKey = cacheKey;
             return merged;
         }
-        if (this.mode === "katakana") return this.raw ? [{ text: toKatakana(finalizedReading), reading: finalizedReading, hint: "Katakana" }] : [];
+        if (this.mode === "katakana") {
+            const result = this.raw ? [{ text: toKatakana(finalizedReading), reading: finalizedReading, hint: "Katakana" }] : [];
+            this.choicesCache = result;
+            this.choicesCacheKey = cacheKey;
+            return result;
+        }
         const fallback = getConversionChoices(this.raw);
         const lexical = getJapaneseConversions(this.dictionary, finalizedReading);
         // Add raw romaji as a candidate so users can keep text in romaji (e.g. "Don Quijote")
@@ -627,6 +649,8 @@ export class Composition implements CompositionEngine {
         const merged = [...fallback.slice(0, 1), ...lexical, ...fallback.slice(1), romajiChoice]
             .filter((choice, index, array) => array.findIndex(other => other.text === choice.text) === index)
             .slice(0, this.maxChoices);
+        this.choicesCache = merged;
+        this.choicesCacheKey = cacheKey;
         return merged;
     }
 
@@ -638,6 +662,27 @@ export class Composition implements CompositionEngine {
 
     private emit(): void {
         if (this.onChange) this.onChange(this.getState());
+    }
+
+    /** Lightweight emit: shows preedit text without running the expensive dictionary search. */
+    private emitPreedit(): void {
+        if (!this.onChange) return;
+        const reading = getJapaneseReading(this.raw);
+        const visiblePreedit = this.mode === "romaji" ? this.raw
+            : this.mode === "katakana" ? toKatakana(reading)
+            : reading;
+        this.onChange({
+            raw: this.raw,
+            reading,
+            finalizedReading: getJapaneseReading(this.raw, true),
+            choices: [],
+            active: 0,
+            mode: this.mode,
+            converted: false,
+            readingOnly: this.readingOnly,
+            visiblePreedit,
+            hasInput: !!this.raw,
+        });
     }
 }
 

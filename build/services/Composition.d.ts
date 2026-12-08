@@ -95,6 +95,9 @@ export declare class Composition implements CompositionEngine {
     private onCommit?;
     private onCancel?;
     private onChange?;
+    private choicesCache;
+    private choicesCacheKey;
+    private debounceTimer;
     constructor(options?: CompositionOptions);
     /**
      * Process a key press. Returns what happened so the host can decide whether
@@ -132,5 +135,7 @@ export declare class Composition implements CompositionEngine {
     private choices;
     private autoSelectKanji;
     private emit;
+    /** Lightweight emit: shows preedit text without running the expensive dictionary search. */
+    private emitPreedit;
 }
 export default Composition;

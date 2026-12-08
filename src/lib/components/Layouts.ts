@@ -102,8 +102,12 @@ class SimpleKeyboardLayouts {
     uyghur,
   };
 
-  public get = (layout?: string): LayoutItem | LayoutItemObj =>
-    layout ? this.layouts[layout] : this.layouts;
+  public get = (layout?: string): LayoutItem | LayoutItemObj => {
+    if (layout) {
+      return this.layouts[layout];
+    }
+    return this.layouts;
+  };
 
   constructor(){
     Object.keys(this.layouts).forEach(name=>{this.layouts[name]=withVisibleKeycaps(this.layouts[name]);});
