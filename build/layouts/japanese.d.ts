@@ -1,6 +1,3 @@
 import { LayoutItem } from "../interfaces";
-/**
- * Layout: Japanese
- */
-declare const _default: LayoutItem;
-export default _default;
+declare const japanese: LayoutItem;
+export default japanese;

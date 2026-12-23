@@ -1,7 +1,7 @@
 import { LayoutItem } from "../interfaces";
 /**
- * Layout: Odia
- * Reference: https://learn.microsoft.com/en-us/globalization/keyboards/kbdinori.html
+ * Layout: Odia (standard Windows)
+ * Reference: https://www.unicode.org/cldr/cldr-aux/charts/32/keyboards/layouts/or.html
  */
 declare const _default: LayoutItem;
 export default _default;

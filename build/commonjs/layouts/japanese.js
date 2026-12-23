@@ -1,23 +1,44 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-/**
- * Layout: Japanese
- */
-exports.default = {
-    layout: {
-        default: [
-            "1 2 3 4 5 6 7 8 9 0 - ^ \u00a5 {bksp}",
-            "{tab} \u305f \u3066 \u3044 \u3059 \u304b \u3093 \u306a \u306b \u3089 \u305b \u309b \u309c \u3080",
-            "{lock} \u3061 \u3068 \u3057 \u306f \u304D \u304f \u307e \u306e \u308a \u308c \u3051 {enter}",
-            "{shift} \u3064 \u3055 \u305d \u3072 \u3053 \u307f \u3082 \u306d \u308b \u3081 {shift}",
-            ".com @ {space}",
-        ],
-        shift: [
-            "! \" # $ % & ' ( ) \u0301 = ~ | {bksp}",
-            "{tab} \u305f \u3066 \u3043 \u3059 \u304b \u3093 \u306a \u306b \u3089 \u305b \u300c \u300d \u3080",
-            "{lock} \u3061 \u3068 \u3057 \u306f \u304D \u304f \u307e \u306e \u308a \u308c \u3051 {enter}",
-            "{shift} \u3063 \u3055 \u305d \u3072 \u3053 \u307f \u3082 \u3001 \u3002 \u30fb {shift}",
-            ".com @ {space}",
-        ],
-    },
+var JapaneseCandidates_1 = require("../services/JapaneseCandidates");
+/** JIS Kana positions. The inserted value is Kana; Latin legends identify the
+ * physical position, not a second output. No OS IME commands are simulated. */
+var layout = {
+    default: [
+        "{zenkaku} ぬ ふ あ う え お や ゆ よ わ ほ へ ー {bksp}",
+        "{tab} た て い す か ん な に ら せ ゛ ゜",
+        "{lock} ち と し は き く ま の り れ け む {enter}",
+        "{shift} つ さ そ ひ こ み も ね る め ろ {shift}",
+        "{nonconvert} {space} {convert} {kana}",
+    ],
+    shift: [
+        "{zenkaku} ぬ ふ ぁ ぅ ぇ ぉ ゃ ゅ ょ を ほ へ ー {bksp}",
+        "{tab} た て ぃ す か ん な に ら せ ゛ 「",
+        "{lock} ち と し は き く ま の り れ け 」 {enter}",
+        "{shift} っ さ そ ひ こ み も 、 。 ・ ろ {shift}",
+        "{nonconvert} {space} {convert} {kana}",
+    ],
 };
+var latin = [
+    ["", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "^", "¥"],
+    ["", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "@", "["],
+    ["", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", ":", "]"],
+    ["", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "\\"],
+];
+var display = {
+    "{zenkaku}": "半角<br/>全角", "{nonconvert}": "無変換", "{convert}": "変換", "{kana}": "かな/ローマ字",
+};
+var escape = function (text) { return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+Object.keys(layout).forEach(function (layer) {
+    layout[layer].slice(0, 4).forEach(function (row, index) {
+        row.split(" ").forEach(function (key, column) {
+            if (key.startsWith("{"))
+                return;
+            var legend = latin[index][column] || "";
+            var shiftHint = key === "わ" ? '<span class="hg-jis-shift-hint">⇧ を</span>' : "";
+            display[key] = "<span class=\"hg-jis-legend\"><span class=\"hg-jis-latin\">".concat(escape(legend), "</span>").concat(shiftHint, "<span class=\"hg-jis-kana\">").concat(escape(key), "</span></span>");
+        });
+    });
+});
+var japanese = { layout: layout, display: display, layoutCandidates: (0, JapaneseCandidates_1.createKanaCandidates)() };
+exports.default = japanese;
