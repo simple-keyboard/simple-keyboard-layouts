@@ -282,6 +282,12 @@ export class HangulComposition implements CompositionEngine {
       return null;
     }
 
+    // Arrow keys: jamo composition has no candidate list to navigate — consume ←/→ while a syllable is being composed so physical arrows never leak a literal "{next}"/"{prev}" into the input. Pass through when nothing is composing so arrows move the caret normally. Canonical forms are {next}/{prev}; also accept {left}/{right}.
+    if (button === "{next}" || button === "{prev}" || button === "{left}" || button === "{right}") {
+      if (this.hasInput) return { handled: true, action: "navigate" };
+      return null;
+    }
+
     if (this.mode === "jamo") {
       // Check final first if we have a vowel (consonants like ㄱ are both initial and final)
       if (FINAL_SET.has(button) && this.vowel !== null) {
@@ -373,6 +379,8 @@ export class HangulComposition implements CompositionEngine {
 
   commit(index?: number): boolean { void index; return this.commitCurrent(); }
   clear(): void { this.reset(); this.notify(); }
+  isActive(): boolean { return this.hasInput; }
+  cancel(): void { this.clear(); }
   destroy(): void { this.target = null; this.onChange = null; this.reset(); }
   setOnChange(callback: (state: any) => void): void { this.onChange = callback; }
 }

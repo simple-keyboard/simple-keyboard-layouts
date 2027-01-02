@@ -179,29 +179,25 @@ export class PinyinComposition implements CompositionEngine {
       return null;
     }
 
-    // Arrow keys: navigate candidates
-    if (button === "{left}") {
-      if (this.hasInput) {
-        const candidates = this.getCandidates();
-        if (candidates.length > 1) {
-          this.active = (this.active - 1 + candidates.length) % candidates.length;
-          this.notify();
-          return { handled: true, action: "navigate" };
-        }
+    // Arrow keys: navigate candidates. Canonical forms are {next}/{prev} (what core emits for physical ←/→ when candidate arrows are on); also accept {left}/{right} for on-screen buttons. Consume the arrow whenever a pinyin buffer is active so physical ←/→ never leak a literal "{next}"/"{prev}" into the input; navigation is a no-op when there's only one candidate.
+    if (button === "{left}" || button === "{prev}") {
+      if (!this.hasInput) return null;
+      const candidates = this.getCandidates();
+      if (candidates.length > 1) {
+        this.active = (this.active - 1 + candidates.length) % candidates.length;
+        this.notify();
       }
-      return null;
+      return { handled: true, action: "navigate" };
     }
 
-    if (button === "{right}") {
-      if (this.hasInput) {
-        const candidates = this.getCandidates();
-        if (candidates.length > 1) {
-          this.active = (this.active + 1) % candidates.length;
-          this.notify();
-          return { handled: true, action: "navigate" };
-        }
+    if (button === "{right}" || button === "{next}") {
+      if (!this.hasInput) return null;
+      const candidates = this.getCandidates();
+      if (candidates.length > 1) {
+        this.active = (this.active + 1) % candidates.length;
+        this.notify();
       }
-      return null;
+      return { handled: true, action: "navigate" };
     }
 
     // Number keys: select candidate
@@ -322,6 +318,10 @@ export class PinyinComposition implements CompositionEngine {
     this.hasInput = false;
     this.notify();
   }
+
+  isActive(): boolean { return this.hasInput; }
+
+  cancel(): void { this.clear(); }
 
   destroy(): void {
     this.target = null;
