@@ -467,6 +467,14 @@ export class Composition implements CompositionEngine {
             this.emit();
             return { handled: true, action: "inserted" };
         }
+        // Navigate candidates without committing ({next}/{prev}) — used by physical ←/→ when enabled in core. Only meaningful while a preedit exists; otherwise pass through so arrows move the caret normally.
+        if (key === "{next}" || key === "{prev}") {
+            if (!this.raw) return { handled: false };
+            const len = Math.max(1, this.choices().length);
+            this.active = key === "{next}" ? (this.active + 1) % len : (this.active - 1 + len) % len;
+            this.emit();
+            return { handled: true, action: "inserted" };
+        }
         if (key === "{esc}" || key === "{escape}") {
             if (this.raw) { this.cancel(); return { handled: true, action: "cancelled" }; }
             return { handled: false };
