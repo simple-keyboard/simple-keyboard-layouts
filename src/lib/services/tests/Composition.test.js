@@ -6,6 +6,11 @@ import Composition, {
   reconcileJapaneseEdit,
 } from "../Composition";
 
+// loadKanjiDict() does fetch("data/kanji-dictionary-hiragana.json") — a relative URL with no base URL under Node/Jest, which rejects and fails any test that constructs Composition. Mock it to resolve with an empty dict; kanji candidates for these tests still come from teaching examples (getConversionChoices).
+const realFetch = global.fetch;
+global.fetch = jest.fn(() => Promise.resolve({ json: () => Promise.resolve({}) }));
+afterAll(() => { global.fetch = realFetch; });
+
 // A minimal in-memory CompositionTarget for commit/cancel/undo tests.
 const makeTarget = (initial = "") => {
   let text = initial;
@@ -73,24 +78,24 @@ describe("candidate generation", () => {
 describe("Composition state machine", () => {
   test("handleKey inserts romaji into the preedit", () => {
     const c = new Composition();
-    expect(c.handleKey("k")).toBe("inserted");
+    expect(c.handleKey("k")).toEqual({ handled: true, action: "inserted" });
     expect(c.getPreedit()).toBe("k");
   });
 
   test("backspace with no preedit is a no-op for the host", () => {
     const c = new Composition();
-    expect(c.handleKey("{bksp}")).toBe("noop");
+    expect(c.handleKey("{bksp}")).toEqual({ handled: false });
   });
 
   test("enter with no preedit is a no-op for the host", () => {
     const c = new Composition();
-    expect(c.handleKey("{enter}")).toBe("noop");
+    expect(c.handleKey("{enter}")).toEqual({ handled: false });
   });
 
   test("space cycles candidates when the reading is kana", () => {
     const c = new Composition();
     "nihongo".split("").forEach(k => c.handleKey(k));
-    expect(c.handleKey("{space}")).toBe("inserted");
+    expect(c.handleKey("{space}")).toEqual({ handled: true, action: "inserted" });
   });
 
   test("commit inserts the active choice and clears the preedit", () => {
@@ -98,19 +103,42 @@ describe("Composition state machine", () => {
     const committed = [];
     const c = new Composition({ target, liveKanji: false, onCommit: (text) => committed.push(text) });
     "nihongo".split("").forEach(k => c.handleKey(k));
-    expect(c.handleKey("{enter}")).toBe("committed");
+    expect(c.handleKey("{enter}")).toEqual({ handled: true, action: "committed" });
     expect(target._text()).toBe("にほんご");
     expect(committed).toEqual(["にほんご"]);
     expect(c.isActive()).toBe(false);
   });
 
-  test("liveKanji auto-selects a kanji candidate", () => {
+  test("liveKanji auto-selects a kanji candidate", async () => {
     const target = makeTarget("");
     const c = new Composition({ target, liveKanji: true });
     "nihongo".split("").forEach(k => c.handleKey(k));
+    // autoSelectKanji runs on a ~50ms debounce; wait for it to fire before asserting/committing.
+    await new Promise(r => setTimeout(r, 80));
     expect(c.isConverted()).toBe(true);
     c.commit();
     expect(target._text()).toBe("日本語");
+  });
+
+  test("single-syllable input keeps the reading selected (no kanji autoselect)", () => {
+    const target = makeTarget("");
+    const c = new Composition({ target, liveKanji: true });
+    "ka".split("").forEach(k => c.handleKey(k));
+    // Reading か is choices[0]; a single syllable stays selected instead of jumping to the first kanji 可, so what you typed is highlighted.
+    expect(c.getState().active).toBe(0);
+    expect(c.isConverted()).toBe(false);
+    c.commit();
+    expect(target._text()).toBe("か");
+  });
+
+  test("multi-syllable input still auto-selects a kanji candidate", async () => {
+    const target = makeTarget("");
+    const c = new Composition({ target, liveKanji: true });
+    "nihongo".split("").forEach(k => c.handleKey(k));
+    // Multi-syllable words keep the liveKanji autoselect so Enter commits a kanji by default; autoSelectKanji runs on a ~50ms debounce here, so wait for it to fire before asserting.
+    await new Promise(r => setTimeout(r, 80));
+    expect(c.isConverted()).toBe(true);
+    expect(c.getState().active).toBeGreaterThan(0);
   });
 
   test("cancel clears the preedit without touching the input", () => {

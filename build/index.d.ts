@@ -1,6 +1,7 @@
 import SimpleKeyboardLayouts from "./components/Layouts";
 export { SimpleKeyboardLayouts };
 export { Composition } from "./services/Composition";
+export { stabilizeShiftLayers, applyStableGeometry, observeStableGeometry, modifierWidth } from "./services/StableGeometry";
 export { loadKanjiDictionary } from "./services/KanjiDictionary";
 export { HangulComposition } from "./services/HangulComposition";
 export { PinyinComposition } from "./services/PinyinComposition";

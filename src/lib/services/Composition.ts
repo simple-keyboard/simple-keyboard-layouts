@@ -467,14 +467,18 @@ export class Composition implements CompositionEngine {
             this.emit();
             return { handled: true, action: "inserted" };
         }
-        // Navigate candidates without committing ({next}/{prev}) — used by physical ←/→ when enabled in core. Only meaningful while a preedit exists; otherwise pass through so arrows move the caret normally.
+        // Navigate candidates without committing ({next}/{prev}) — used by physical ←/→ when enabled in core. Only meaningful while a preedit exists; otherwise pass through so arrows move the caret normally. active === -1 means the preedit/reading itself is selected — it sits left of candidate 0 and is NOT part of choices(), so ← from candidate 0 lands on it and Enter commits the reading. The list wraps circularly as [preedit(-1), cand0, cand1, …]. 
         if (key === "{next}" || key === "{prev}") {
             if (!this.raw) return { handled: false };
             const len = Math.max(1, this.choices().length);
-            this.active = key === "{next}" ? (this.active + 1) % len : (this.active - 1 + len) % len;
-            this.emit();
-            return { handled: true, action: "inserted" };
-        }
+            if (key === "{next}") {
+                this.active = this.active === -1 ? 0 : (this.active + 1) % len; 
+            } else { 
+                this.active = this.active === -1 ? len - 1 : (this.active === 0 ? -1 : this.active - 1); 
+            } 
+            this.emit(); 
+            return { handled: true, action: "inserted" }; 
+        } 
         if (key === "{esc}" || key === "{escape}") {
             if (this.raw) { this.cancel(); return { handled: true, action: "cancelled" }; }
             return { handled: false };
@@ -516,7 +520,14 @@ export class Composition implements CompositionEngine {
 
     commit(index = this.active): boolean {
         const choices = this.choices();
-        const choice = choices[index] || choices[0];
+        let choice;
+        if (index === -1) {
+            // Committing the preedit/reading itself (reached via ← from the first candidate). Insert exactly what the preedit shows.
+            const reading = this.getState().visiblePreedit || getJapaneseReading(this.raw) || this.raw;
+            choice = { text: reading, reading, hint: "Reading" };
+        } else {
+            choice = choices[index] || choices[0];
+        }
         if (!choice || !this.raw) return false;
         const target = this.target;
         if (target) {
@@ -701,6 +712,10 @@ export class Composition implements CompositionEngine {
 
     private autoSelectKanji(): void {
         if (this.mode !== "hiragana" || !this.liveKanji || this.readingOnly) return;
+        // Single-syllable input (e.g. "ka" -> か): keep the reading selected so what you typed stays highlighted and deprioritize kanji autoselect — only auto-jump to a kanji for multi-syllable words (e.g. "nihon" -> にほん -> 日本). Count morae in the reading (choices[0] is always the reading); long-vowel marks are not morae.
+        const reading = this.choices()[0]?.text || "";
+        const moraCount = Array.from(reading).filter((ch) => /[ぁ-ゖ]/.test(ch)).length;
+        if (moraCount <= 1) return;
         const index = this.choices().findIndex(choice => HAN.test(choice.text));
         if (index >= 0) this.active = index;
     }

@@ -100,6 +100,17 @@
   opacity: 0.8;
 }
 
+/* Active preedit (reading/first item) — same subtle highlight as an active candidate,
+ * so arrow navigation to the leftmost item gives visible feedback. */
+.hg-suggestion-preedit.hg-suggestion-preedit-active {
+  background: var(--sbg-item-hover);
+}
+
+.hg-suggestion-preedit.hg-suggestion-preedit-active:hover {
+  background: var(--sbg-item-hover);
+  opacity: 0.8;
+}
+
 /* Chevron indicator — pinned right, signals scrollable/expandable */
 .hg-suggestion-chevron {
   position: absolute;
